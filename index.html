@@ -1,0 +1,736 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>DOGEGUARD ($DGUARD) — Kinetic Anti-Rugpull Protocol</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600;700&family=Space+Grotesk:wght@400;500;600;700&family=Syne:wght@700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="style.css" />
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/ethers/6.17.0/ethers.umd.min.js"></script>
+</head>
+<body>
+  <!-- Reading Progress Bar -->
+  <div id="scrollProgress" class="scroll-progress"></div>
+
+  <!-- Interactive Constellation Particle Canvas -->
+  <canvas id="particleCanvas"></canvas>
+  <div class="noise-overlay"></div>
+
+  <!-- Top Kinetic Ribbon -->
+  <div class="ticker-bar">
+    <div class="ticker-track">
+      <span>[SYS: ONLINE] DOGEGUARD ($DGUARD)</span>
+      <span>///</span>
+      <span>FIXED SUPPLY: 1,000,000,000</span>
+      <span>///</span>
+      <span>ANTI-WHALE GUARD: 2.00% MAX WALLET (20,000,000)</span>
+      <span>///</span>
+      <span>FOUNDER ALLOCATION: 0.00%</span>
+      <span>///</span>
+      <span>BNB SMART CHAIN TESTNET CONTRACT</span>
+      <span>///</span>
+      <span>[SYS: ONLINE] DOGEGUARD ($DGUARD)</span>
+      <span>///</span>
+      <span>FIXED SUPPLY: 1,000,000,000</span>
+      <span>///</span>
+      <span>ANTI-WHALE GUARD: 2.00% MAX WALLET (20,000,000)</span>
+      <span>///</span>
+      <span>FOUNDER ALLOCATION: 0.00%</span>
+      <span>///</span>
+      <span>BNB SMART CHAIN TESTNET CONTRACT</span>
+      <span>///</span>
+    </div>
+  </div>
+
+  <!-- Floating Glass Navbar -->
+  <header class="navbar-wrap">
+    <nav class="navbar">
+      <div class="brand">
+        <div class="logo-orb">
+          <svg viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <path d="M32 4L8 14V30C8 46.5 18.2 57.6 32 61C45.8 57.6 56 46.5 56 30V14L32 4Z" fill="#090D16" stroke="#C8FF00" stroke-width="3.5"/>
+            <path d="M21 24L18 15L27 20H37L46 15L43 24L47 33C47 41 40.3 46 32 46C23.7 46 17 41 17 33L21 24Z" fill="#C8FF00"/>
+            <circle cx="26" cy="31" r="2.6" fill="#04050A"/>
+            <circle cx="38" cy="31" r="2.6" fill="#04050A"/>
+            <path d="M29 36H35L32 39L29 36Z" fill="#04050A"/>
+            <path d="M26 41Q32 44 38 41" stroke="#04050A" stroke-width="2.2" stroke-linecap="round"/>
+          </svg>
+        </div>
+        <div class="brand-meta">
+          <span class="brand-name">DOGEGUARD</span>
+          <span class="ticker-tag">$DGUARD // V1</span>
+        </div>
+      </div>
+
+      <div class="nav-links">
+        <a href="#journey">[01] JOURNEY</a>
+        <a href="#transparency">[02] LEDGER</a>
+        <a href="#quests">[03] QUESTS</a>
+        <a href="#roadmap">[04] ROADMAP</a>
+        <a href="#gallery">[05] MEMES</a>
+        <a href="#contract-code">[06] CODE</a>
+        <a href="#simulator">[07] DEMO</a>
+        <a href="#faq">[08] FAQ</a>
+        <a href="whitepaper.html">[09] WHITEPAPER</a>
+        <a href="#" onclick="toggleAiGuard(event)">[10] AI GUARD</a>
+      </div>
+
+      <button id="connectBtn" class="btn-acid magnetic" onclick="connectWallet()">
+        <span class="pulse-dot"></span> Connect Wallet
+      </button>
+    </nav>
+  </header>
+
+  <!-- Non-blocking Wallet Banner -->
+  <div id="walletNotice" class="wallet-notice" role="status"></div>
+
+  <main class="container">
+    <!-- Kinetic Hero Section -->
+    <section class="hero reveal">
+      <div class="hero-left">
+        <div class="eyebrow">
+          <span class="tag-dot"></span>
+          BNB SMART CHAIN // RECEIPTS OVER PROMISES
+        </div>
+
+        <h1 class="hero-title">
+          GUARDING THE <br />
+          <span class="acid-text">MEME FRONTIER</span> <br />
+          WITH CODE.
+        </h1>
+
+        <p class="hero-desc">
+          A kinetic meme ecosystem engineered against rug pulls. Backed by a fixed
+          <strong>1,000,000,000</strong> supply, <strong>0% founder cut</strong>,
+          <strong>0% hidden taxes</strong>, and an automated <strong>2% anti-whale cap</strong>.
+        </p>
+
+        <div class="hero-cta-row">
+          <a class="btn-acid magnetic" href="whitepaper.html" style="text-decoration:none">
+            <span id="whitepaperBtnLabel">READ WHITEPAPER ↗</span>
+          </a>
+          <button class="btn-glass magnetic" onclick="document.getElementById('simulator').scrollIntoView({behavior:'smooth'})">
+            LAUNCH SIMULATOR
+          </button>
+          <button class="btn-glass magnetic" onclick="document.getElementById('gallery').scrollIntoView({behavior:'smooth'})">
+            MEME STUDIO
+          </button>
+          <button class="btn-glass magnetic" onclick="copyContract()">
+            <span id="copyText">COPY CONTRACT</span>
+          </button>
+        </div>
+
+        <div class="contract-pill">
+          <span class="mono-label">CONTRACT //</span>
+          <code id="contractDisplay">0xE4FE...864a6</code>
+          <a id="explorerLink" href="https://testnet.bscscan.com/address/0xE4FEb2d74362717B472C8da7797303de5f6864a6" target="_blank" rel="noopener">BSCSCAN TESTNET ↗</a>
+        </div>
+      </div>
+
+      <!-- 3D Orbital Mascot Stage -->
+      <div class="hero-right">
+        <div class="orbital-stage tilt-card">
+          <div class="orbit-ring orbit-outer"></div>
+          <div class="orbit-ring orbit-inner"></div>
+          <div class="orbit-hud top-left">SUPPLY: 1.0B</div>
+          <div class="orbit-hud top-right">TAX: 0.0%</div>
+          <div class="orbit-hud bottom-left">CAP: 2.0%</div>
+          <div class="orbit-hud bottom-right">MINT: LOCKED</div>
+
+          <svg class="mascot-hero" viewBox="0 0 240 240" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <defs>
+              <linearGradient id="cyberShield" x1="30" y1="20" x2="210" y2="220" gradientUnits="userSpaceOnUse">
+                <stop offset="0%" stop-color="#C8FF00"/>
+                <stop offset="100%" stop-color="#10B981"/>
+              </linearGradient>
+              <linearGradient id="shibaChrome" x1="70" y1="65" x2="170" y2="175" gradientUnits="userSpaceOnUse">
+                <stop offset="0%" stop-color="#FACC15"/>
+                <stop offset="100%" stop-color="#EA580C"/>
+              </linearGradient>
+            </defs>
+            <path d="M120 14L34 48V114C34 174 71 214 120 228C169 214 206 174 206 114V48L120 14Z" fill="#070A12" stroke="url(#cyberShield)" stroke-width="5"/>
+            <path d="M120 28L48 58V114C48 164 79 199 120 212C161 199 192 164 192 114V58L120 28Z" fill="#0D1322" stroke="rgba(200,255,0,0.25)" stroke-width="1.5"/>
+            <path d="M78 92L68 56L102 76Z" fill="url(#shibaChrome)"/>
+            <path d="M162 92L172 56L138 76Z" fill="url(#shibaChrome)"/>
+            <ellipse cx="120" cy="118" rx="50" ry="44" fill="url(#shibaChrome)"/>
+            <ellipse cx="120" cy="130" rx="32" ry="24" fill="#FEF9C3"/>
+            <rect x="76" y="95" width="38" height="17" rx="4" fill="#04050A" stroke="#C8FF00" stroke-width="2.5"/>
+            <rect x="126" y="95" width="38" height="17" rx="4" fill="#04050A" stroke="#C8FF00" stroke-width="2.5"/>
+            <line x1="114" y1="103" x2="126" y2="103" stroke="#C8FF00" stroke-width="3"/>
+            <circle cx="95" cy="103" r="3.5" fill="#C8FF00"/>
+            <circle cx="145" cy="103" r="3.5" fill="#C8FF00"/>
+            <path d="M113 124H127L120 132L113 124Z" fill="#04050A"/>
+            <path d="M107 139Q120 148 133 139" stroke="#04050A" stroke-width="3" stroke-linecap="round"/>
+            <circle cx="176" cy="176" r="23" fill="#C8FF00" stroke="#04050A" stroke-width="4"/>
+            <path d="M166 176L173 183L187 169" stroke="#04050A" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+        </div>
+      </div>
+    </section>
+
+    <!-- Interactive Bento Telemetry Strip -->
+    <section class="bento-kpis reveal">
+      <div class="kpi-tile spotlight-card">
+        <span class="kpi-index">[01] MAX SUPPLY</span>
+        <strong id="maxSupply">1,000,000,000</strong>
+        <span class="kpi-sub">$DGUARD // FIXED AT GENESIS</span>
+      </div>
+      <div class="kpi-tile spotlight-card">
+        <span class="kpi-index">[02] ANTI-WHALE CAP</span>
+        <strong id="maxWallet">20,000,000</strong>
+        <span class="kpi-sub">2.00% MAX PER WALLET</span>
+      </div>
+      <div class="kpi-tile spotlight-card">
+        <span class="kpi-index">[03] FOUNDER SHARE</span>
+        <strong class="acid-inline">0.00%</strong>
+        <span class="kpi-sub">ZERO INSIDER PRE-MINE</span>
+      </div>
+      <div class="kpi-tile spotlight-card">
+        <span class="kpi-index">[04] OWNER STATUS</span>
+        <strong id="ownerStatus" class="amber-inline">UNVERIFIED</strong>
+        <span class="kpi-sub">0x000...000 ON RENOUNCE</span>
+      </div>
+    </section>
+
+    <!-- Whitepaper Reader -->
+    <section id="whitepaper" class="panel-shell spotlight-card reveal">
+      <div class="section-head">
+        <div>
+          <span class="section-code">// ARCHITECTURE DOC</span>
+          <h2>DOGEGUARD WHITEPAPER V1.0</h2>
+        </div>
+        <a class="btn-glass" href="dogeguard-whitepaper.pdf" download style="text-decoration:none">DOWNLOAD PDF</a>
+      </div>
+
+      <div class="lp-tabs whitepaper-tabs">
+        <button class="lp-tab active" onclick="switchWhitepaperTab(0, this)">01. PROBLEM & SOLUTION</button>
+        <button class="lp-tab" onclick="switchWhitepaperTab(1, this)">02. TOKENOMICS & MATH</button>
+        <button class="lp-tab" onclick="switchWhitepaperTab(2, this)">03. SECURITY & TRUST</button>
+        <button class="lp-tab" onclick="switchWhitepaperTab(3, this)">04. STATUS & RISKS</button>
+      </div>
+
+      <div id="whitepaperContent" class="lp-body">
+        <h3>01. Problem & Solution</h3>
+        <p>
+          Whale dumps and rug pulls hurt small holders when one wallet holds too much and sells at once. DogeGuard stops this in code: no normal wallet can hold more than 2% (20,000,000 $DGUARD). Fixed 1,000,000,000 supply, no mint function, 0% tax, 0% founder allocation.
+        </p>
+      </div>
+      <p style="margin-top:18px">
+        <a class="btn-acid magnetic" href="whitepaper.html" style="text-decoration:none">READ FULL WHITEPAPER ↗</a>
+        <a class="btn-glass magnetic" href="dogeguard-whitepaper.pdf" download style="text-decoration:none">DOWNLOAD WHITEPAPER PDF</a>
+      </p>
+    </section>
+
+    <!-- [01] Participation Journey -->
+    <section id="journey" class="panel-shell reveal">
+      <div class="section-head">
+        <div>
+          <span class="section-code">[01] // PARTICIPATION PROTOCOL</span>
+          <h2>START SAFE. STAY FOR THE JOURNEY.</h2>
+        </div>
+        <span class="status-chip">4-STAGE FLOW</span>
+      </div>
+
+      <div class="bento-grid-4">
+        <div class="bento-card spotlight-card tilt-card">
+          <div class="card-num">01</div>
+          <h3>INSPECT LEDGER</h3>
+          <p>Verify the 1B fixed supply, 75/15/10 split, and 0% founder allocation before making any move.</p>
+        </div>
+        <div class="bento-card spotlight-card tilt-card">
+          <div class="card-num">02</div>
+          <h3>2% WHALE SHIELD</h3>
+          <p>Every non-exempt wallet is capped at 20,000,000 $DGUARD inside Solidity's transfer hook.</p>
+        </div>
+        <div class="bento-card spotlight-card tilt-card">
+          <div class="card-num">03</div>
+          <h3>GUARD QUESTS</h3>
+          <p>Run on-chain stress tests, verify BscScan source code, and create viral Shiba-Guard memes.</p>
+        </div>
+        <div class="bento-card spotlight-card tilt-card">
+          <div class="card-num">04</div>
+          <h3>PARTNER NETWORK</h3>
+          <p>Generate your personal referral link and onboard peers with transparent, verifiable proof.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- [02] Wallet Transparency & Tokenomics -->
+    <section id="transparency" class="panel-shell reveal">
+      <div class="section-head">
+        <div>
+          <span class="section-code">[02] // PUBLISHED WALLET LEDGER</span>
+          <h2>SUPPLY DIVISION &amp; TOKENOMICS</h2>
+        </div>
+        <span id="networkBadge" class="status-chip">WALLET DISCONNECTED</span>
+      </div>
+
+      <div class="tokenomics-layout">
+        <div class="donut-stage spotlight-card">
+          <svg class="donut-svg" viewBox="0 0 220 220">
+            <circle cx="110" cy="110" r="80" fill="none" stroke="#161d2e" stroke-width="24"/>
+            <circle cx="110" cy="110" r="80" fill="none" stroke="#c8ff00" stroke-width="24"
+              stroke-dasharray="377 502.65" stroke-dashoffset="0" transform="rotate(-90 110 110)"/>
+            <circle cx="110" cy="110" r="80" fill="none" stroke="#10b981" stroke-width="24"
+              stroke-dasharray="75.4 502.65" stroke-dashoffset="-377" transform="rotate(-90 110 110)"/>
+            <circle cx="110" cy="110" r="80" fill="none" stroke="#38bdf8" stroke-width="24"
+              stroke-dasharray="50.26 502.65" stroke-dashoffset="-452.4" transform="rotate(-90 110 110)"/>
+            <text x="110" y="104" text-anchor="middle" fill="#ffffff" font-size="24" font-weight="800">1.0B</text>
+            <text x="110" y="126" text-anchor="middle" fill="#94a3b8" font-size="11" font-weight="700">$DGUARD</text>
+          </svg>
+        </div>
+
+        <div class="table-wrap">
+          <table class="rkns-table">
+            <thead>
+              <tr>
+                <th>ALLOCATION BUCKET</th>
+                <th>SHARE</th>
+                <th>TOKENS</th>
+                <th>ON-CHAIN GUARDRAIL</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><strong>DEX Liquidity Vault</strong></td>
+                <td class="acid-inline">75%</td>
+                <td>750,000,000</td>
+                <td>Exempted &amp; locked at LP launch</td>
+              </tr>
+              <tr>
+                <td><strong>Community Quest Pool</strong></td>
+                <td class="emerald-inline">15%</td>
+                <td>150,000,000</td>
+                <td>Meme contests &amp; quest payouts</td>
+              </tr>
+              <tr>
+                <td><strong>Ecosystem &amp; Growth</strong></td>
+                <td class="cyan-inline">10%</td>
+                <td>100,000,000</td>
+                <td>Trackers &amp; open-source tooling</td>
+              </tr>
+              <tr>
+                <td><strong>Founder / Insider Cut</strong></td>
+                <td class="acid-inline">0%</td>
+                <td>0</td>
+                <td>Zero team pre-mine reserved</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- Whale Limit Calculator -->
+      <div class="control-strip spotlight-card">
+        <div>
+          <strong>ANTI-WHALE LIMIT CHECKER</strong>
+          <p>Test whether any wallet balance obeys the 2% (20,000,000 $DGUARD) cap:</p>
+        </div>
+        <div class="strip-actions">
+          <input type="number" id="calcInput" placeholder="e.g. 15000000" oninput="checkWhaleCalc()" />
+          <span id="calcResult" class="calc-pill">AWAITING INPUT</span>
+        </div>
+      </div>
+
+      <!-- Quick Scenario Presets -->
+      <div class="scenario-row">
+        <span class="mono-label">QUICK CHECKS:</span>
+        <button type="button" class="chip-acid" onclick="presetCalc(5000000)">0.5% (5M)</button>
+        <button type="button" class="chip-acid" onclick="presetCalc(20000000)">2.0% EXACT CAP (20M)</button>
+        <button type="button" class="chip-red" onclick="presetCalc(20000001)">2.0001% OVER CAP</button>
+        <button type="button" class="chip-red" onclick="presetCalc(100000000)">10% WHALE ATTEMPT</button>
+      </div>
+    </section>
+
+    <!-- [03] Guard Quests & Partner Program -->
+    <section id="quests" class="panel-shell reveal">
+      <div class="section-head">
+        <div>
+          <span class="section-code">[03] // COMMUNITY PARTICIPATION</span>
+          <h2>GUARD QUESTS &amp; PARTNER HUB</h2>
+        </div>
+        <span id="questScore" class="status-chip">0 / 3 COMPLETED</span>
+      </div>
+
+      <div class="bento-grid-3">
+        <div class="bento-card spotlight-card" id="quest1Card">
+          <div class="quest-head">
+            <span class="card-num">QUEST // 01</span>
+            <button class="chip-acid" onclick="completeQuest(1)">VERIFY</button>
+          </div>
+          <h3>INSPECT BSCSCAN CODE</h3>
+          <p>Open the DogeGuard contract and confirm `MAX_SUPPLY` and `MAX_WALLET` constants on-chain.</p>
+        </div>
+
+        <div class="bento-card spotlight-card" id="quest2Card">
+          <div class="quest-head">
+            <span class="card-num">QUEST // 02</span>
+            <button class="chip-acid" onclick="completeQuest(2)">COMPLETE</button>
+          </div>
+          <h3>STRESS-TEST THE 2% CAP</h3>
+          <p>Run both a safe transfer (10,000) and a blocked whale transfer (25,000,000) in the simulator.</p>
+        </div>
+
+        <div class="bento-card spotlight-card" id="quest3Card">
+          <div class="quest-head">
+            <span class="card-num">QUEST // 03</span>
+            <button class="chip-acid" onclick="completeQuest(3)">SHARE</button>
+          </div>
+          <h3>DEPLOY PARTNER LINK</h3>
+          <p>Generate your unique partner referral URL below and share DogeGuard's anti-rug checklist.</p>
+        </div>
+      </div>
+
+      <div class="control-strip spotlight-card" style="margin-top: 16px;">
+        <div>
+          <strong>COMMUNITY PARTNER REFERRAL URL</strong>
+          <p>Connect your wallet to bind your address to your personal partner link:</p>
+        </div>
+        <div class="strip-actions">
+          <input type="text" id="partnerLinkInput" readonly value="https://dogeguard.app/?ref=guard-guest" />
+          <button class="btn-acid" onclick="copyPartnerLink()">COPY LINK</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- [04] Kinetic 5-Phase Roadmap -->
+    <section id="roadmap" class="panel-shell reveal">
+      <div class="section-head">
+        <div>
+          <span class="section-code">[04] // EXECUTION TIMELINE</span>
+          <h2>STRATEGIC ROADMAP</h2>
+        </div>
+        <span class="status-chip acid-inline">PHASE 02 ACTIVE</span>
+      </div>
+
+      <div class="bento-grid-5">
+        <div class="bento-card spotlight-card phase-done">
+          <span class="phase-state done">DONE // 01</span>
+          <h3>GENESIS CORE</h3>
+          <ul>
+            <li>Fixed 1B supply minted once</li>
+            <li>2% anti-whale cap in Solidity</li>
+            <li>BscScan source verification</li>
+          </ul>
+        </div>
+
+        <div class="bento-card spotlight-card phase-live">
+          <span class="phase-state live">LIVE // 02</span>
+          <h3>KINETIC HUB</h3>
+          <ul>
+            <li>Live audit &amp; whale simulator</li>
+            <li>Meme studio &amp; wallet ledger</li>
+            <li>Guard Quests &amp; meme kickoff</li>
+          </ul>
+        </div>
+
+        <div class="bento-card spotlight-card">
+          <span class="phase-state">NEXT // 03</span>
+          <h3>LP &amp; RENOUNCE</h3>
+          <ul>
+            <li>Exempt PancakeSwap pool address</li>
+            <li>Seed 75% (750M) liquidity</li>
+            <li>Call <code>renounceOwnership()</code></li>
+          </ul>
+        </div>
+
+        <div class="bento-card spotlight-card">
+          <span class="phase-state">NEXT // 04</span>
+          <h3>TRACKERS</h3>
+          <ul>
+            <li>DEX Screener &amp; CG/CMC listings</li>
+            <li>Weekly meme contest rewards</li>
+            <li>Community partner spotlights</li>
+          </ul>
+        </div>
+
+        <div class="bento-card spotlight-card">
+          <span class="phase-state">FUTURE // 05</span>
+          <h3>OPEN SDK</h3>
+          <ul>
+            <li>Open-source safe-token kit</li>
+            <li>Builder workshops &amp; templates</li>
+            <li>Community governance polls</li>
+          </ul>
+        </div>
+      </div>
+    </section>
+
+    <!-- [05] Interactive Meme Gallery & Live Meme Card Studio -->
+    <section id="gallery" class="panel-shell reveal">
+      <div class="section-head">
+        <div>
+          <span class="section-code">[05] // SHIBA-GUARD CULTURE</span>
+          <h2>MEME GALLERY &amp; CARD STUDIO</h2>
+        </div>
+        <div class="filter-row">
+          <button type="button" class="lp-tab active" onclick="filterMemes('all', this)">ALL</button>
+          <button type="button" class="lp-tab" onclick="filterMemes('whale', this)">ANTI-WHALE</button>
+          <button type="button" class="lp-tab" onclick="filterMemes('security', this)">SECURITY</button>
+          <button type="button" class="lp-tab" onclick="filterMemes('culture', this)">CULTURE</button>
+        </div>
+      </div>
+
+      <div class="meme-grid">
+        <div class="meme-card spotlight-card tilt-card" data-cat="whale">
+          <span class="meme-badge">ANTI-WHALE // 2% CAP</span>
+          <div class="meme-art">🐋 🛡️ 🐕</div>
+          <h3>"25M BUY? SORRY BRO, CAP SAYS NO."</h3>
+          <p>Solidity checks wallet balance before every transfer lands.</p>
+        </div>
+
+        <div class="meme-card spotlight-card tilt-card" data-cat="security">
+          <span class="meme-badge">SECURITY // 0% TAX</span>
+          <div class="meme-art">🔍 ⚡ 📜</div>
+          <h3>"NO SECRET MINT. NO HONEYPOT TRAP."</h3>
+          <p>Read the rules on-chain instead of trusting hype threads.</p>
+        </div>
+
+        <div class="meme-card spotlight-card tilt-card" data-cat="culture">
+          <span class="meme-badge">CULTURE // BNB CHAIN</span>
+          <div class="meme-art">🟢 🐕 🚀</div>
+          <h3>"SHIBA ON PATROL AT BNB SPEED."</h3>
+          <p>Fast, low-cost blocks with community-first meme energy.</p>
+        </div>
+
+        <div class="meme-card spotlight-card tilt-card" data-cat="whale">
+          <span class="meme-badge">LEDGER // 0% FOUNDER</span>
+          <div class="meme-art">📊 🔒 🤝</div>
+          <h3>"PUBLIC LEDGER > PRIVATE BAGS."</h3>
+          <p>75% LP, 15% Quests, 10% Growth, 0% insider cut.</p>
+        </div>
+      </div>
+
+      <!-- Live Custom Meme Card Builder -->
+      <div class="meme-studio">
+        <div class="studio-controls">
+          <h3>CUSTOM GUARD CARD BUILDER</h3>
+          <p>Type your own meme punchline and badge tag to preview a custom $DGUARD card:</p>
+          <input type="text" id="memeHeadlineInput" placeholder="e.g. WHALES TRIED TO DUMP, DOGEGUARD STOOD FIRM" oninput="updateMemePreview()" />
+          <input type="text" id="memeSubInput" placeholder="e.g. 2.00% Max Wallet • Verified On-Chain" oninput="updateMemePreview()" />
+        </div>
+
+        <div class="studio-preview spotlight-card">
+          <span class="meme-badge" id="previewBadge">$DGUARD // CUSTOM GUARD</span>
+          <div class="meme-art">🛡️ 🐕 ⚡</div>
+          <h3 id="previewHeadline">"WHALES TRIED TO DUMP, DOGEGUARD STOOD FIRM"</h3>
+          <p id="previewSub">2.00% Max Wallet • Verified On-Chain</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- [06] Smart Contract Anatomy & Code Inspector -->
+    <section id="contract-code" class="panel-shell reveal">
+      <div class="section-head">
+        <div>
+          <span class="section-code">[06] // SOLIDITY TRANSPARENCY</span>
+          <h2>CONTRACT CODE INSPECTOR</h2>
+        </div>
+        <button class="btn-glass" onclick="copyActiveSnippet()">
+          <span id="copySnippetLabel">COPY SNIPPET</span>
+        </button>
+      </div>
+
+      <div class="lp-tabs whitepaper-tabs">
+        <button class="lp-tab active" onclick="switchCodeTab(0, this)">SUPPLY &amp; CONSTANTS</button>
+        <button class="lp-tab" onclick="switchCodeTab(1, this)">_UPDATE() WHALE GUARD</button>
+        <button class="lp-tab" onclick="switchCodeTab(2, this)">EXEMPTIONS &amp; RENOUNCE</button>
+      </div>
+
+      <pre class="code-box"><code id="codeDisplay">uint256 public constant MAX_SUPPLY = 1_000_000_000 * 1e18;
+uint256 public constant MAX_WALLET = 20_000_000 * 1e18; // 2% of supply
+
+constructor() {
+    _owner = msg.sender;
+    isExemptFromMaxWallet[msg.sender] = true;
+    _update(address(0), msg.sender, MAX_SUPPLY);
+}</code></pre>
+      <p id="codeExplain" class="code-explain">
+        <strong>How it works:</strong> Total supply is hardcoded to 1,000,000,000 tokens with 18 decimals and minted once to the deployer. There is no public or owner <code>mint()</code> function to inflate supply later.
+      </p>
+    </section>
+
+    <!-- How to Buy & Video Tutorials -->
+    <section id="how-to-buy" class="panel-shell reveal">
+      <div class="section-head">
+        <div>
+          <span class="section-code">// ONBOARDING GUIDE</span>
+          <h2>HOW TO BUY &amp; VIEW $DGUARD</h2>
+        </div>
+        <span class="status-chip">4 STEPS + GUIDES</span>
+      </div>
+
+      <div class="bento-grid-4">
+        <div class="bento-card spotlight-card">
+          <span class="card-num">STEP // 01</span>
+          <h3>INSTALL METAMASK</h3>
+          <p>Create your wallet, secure your seed phrase offline, and switch to <strong>BNB Smart Chain</strong> (Testnet now, Mainnet at launch).</p>
+        </div>
+        <div class="bento-card spotlight-card">
+          <span class="card-num">STEP // 02</span>
+          <h3>FUND BNB</h3>
+          <p>Add a small amount of BNB for swaps and gas fees (or use a free BNB Testnet faucet for testing).</p>
+        </div>
+        <div class="bento-card spotlight-card">
+          <span class="card-num">STEP // 03</span>
+          <h3>SWAP ON PANCAKESWAP</h3>
+          <p>Connect MetaMask on BNB Smart Chain, paste the verified <strong>$DGUARD</strong> contract, and stay under the 2% limit.</p>
+        </div>
+        <div class="bento-card spotlight-card">
+          <span class="card-num">STEP // 04</span>
+          <h3>IMPORT TOKEN</h3>
+          <p>Open <strong>Tokens → Import tokens</strong> in MetaMask and paste the contract address to view your balance.</p>
+        </div>
+      </div>
+
+      <div class="video-strip">
+        <a class="video-tile spotlight-card" href="http://www.youtube.com/watch?v=CSfWxkBq-jE" target="_blank" rel="noopener">
+          <span class="play-badge">▶</span>
+          <div>
+            <strong>How to Buy Tokens on PancakeSwap &amp; Cover Gas</strong>
+            <span>Mr Technie • 5m 32s</span>
+          </div>
+        </a>
+        <a class="video-tile spotlight-card" href="http://www.youtube.com/watch?v=vSoC7UsCV0U" target="_blank" rel="noopener">
+          <span class="play-badge">▶</span>
+          <div>
+            <strong>Buy &amp; Sell Tokens on PancakeSwap with MetaMask</strong>
+            <span>Mr Technie • 13m 17s</span>
+          </div>
+        </a>
+        <a class="video-tile spotlight-card" href="http://www.youtube.com/watch?v=zk8CHnsAF6o" target="_blank" rel="noopener">
+          <span class="play-badge">▶</span>
+          <div>
+            <strong>Buy Meme Coins on PancakeSwap (Quick Guide, after Mainnet)</strong>
+            <span>MasteryHub • 1m 14s</span>
+          </div>
+        </a>
+        <a class="video-tile spotlight-card" href="http://www.youtube.com/watch?v=qCchRKEVDU4" target="_blank" rel="noopener">
+          <span class="play-badge">▶</span>
+          <div>
+            <strong>Add Custom ERC-20 Tokens to MetaMask</strong>
+            <span>Every Bit Helps • 1m 34s</span>
+          </div>
+        </a>
+      </div>
+    </section>
+
+    <!-- [07] Live Anti-Whale Simulator -->
+    <section id="simulator" class="panel-shell spotlight-card reveal">
+      <div class="section-head">
+        <div>
+          <span class="section-code">[07] // LIVE SMART CONTRACT EXECUTION</span>
+          <h2>ANTI-WHALE TRANSFER SIMULATOR</h2>
+        </div>
+        <div class="status-chip">
+          BALANCE: <strong id="userBalance" class="acid-inline">0 DGUARD</strong>
+        </div>
+      </div>
+
+      <div class="sim-grid">
+        <div>
+          <label for="toAddress">RECIPIENT WALLET ADDRESS</label>
+          <input type="text" id="toAddress" placeholder="0x70997970C51812dc3A010C7d01b50e0d17dc79C8" />
+        </div>
+
+        <div>
+          <div class="label-flex">
+            <label for="amount">TRANSFER AMOUNT ($DGUARD)</label>
+            <div class="preset-row">
+              <button type="button" class="chip-acid" onclick="setDemoAmount(10000)">SAFE: 10,000</button>
+              <button type="button" class="chip-red" onclick="setDemoAmount(25000000)">WHALE: 25,000,000</button>
+            </div>
+          </div>
+          <input type="number" id="amount" placeholder="Enter amount..." />
+        </div>
+      </div>
+
+      <button id="sendBtn" class="btn-acid full-btn" onclick="sendTokens()" disabled>
+        CONNECT WALLET TO EXECUTE TRANSFER
+      </button>
+
+      <div id="txStatus" class="status-box"></div>
+    </section>
+
+    <!-- [08] Frequently Asked Questions -->
+    <section id="faq" class="panel-shell reveal">
+      <div class="section-head">
+        <div>
+          <span class="section-code">[08] // CLEAR ANSWERS</span>
+          <h2>FREQUENTLY ASKED QUESTIONS</h2>
+        </div>
+        <span class="status-chip">5 CORE TOPICS</span>
+      </div>
+
+      <div class="faq-list">
+        <details class="faq-item spotlight-card" open>
+          <summary>Why is there a 2% (20,000,000 $DGUARD) maximum wallet cap?</summary>
+          <p>It limits how much token supply any single non-exempt wallet can accumulate, reducing sudden whale dump pressure on smaller community holders.</p>
+        </details>
+        <details class="faq-item spotlight-card">
+          <summary>Why are DEX liquidity pools or specific addresses exempted?</summary>
+          <p>Liquidity pools and pair contracts need to hold and route larger token volumes so swaps can execute smoothly without reverting on normal trading.</p>
+        </details>
+        <details class="faq-item spotlight-card">
+          <summary>What happens when ownership is renounced?</summary>
+          <p>Calling <code>renounceOwnership()</code> sets the contract owner to the zero address (<code>0x000...000</code>), permanently disabling owner-restricted administrative functions.</p>
+        </details>
+        <details class="faq-item spotlight-card">
+          <summary>Can I preview the website without MetaMask installed?</summary>
+          <p>Yes—all sections, the Whitepaper reader, Whale Calculator, Guard Quests, Meme Studio, and Code Inspector work immediately in any browser.</p>
+        </details>
+        <details class="faq-item spotlight-card">
+          <summary>Is $DGUARD a guaranteed financial investment?</summary>
+          <p>No. Meme coins and digital assets are volatile and carry risk. Never invest more than you can afford to lose, and always verify contract addresses.</p>
+        </details>
+      </div>
+    </section>
+  </main>
+
+
+  <!-- AI Guard Assistant -->
+  <button type="button" id="aiGuardBtn" class="ai-guard-btn magnetic" onclick="toggleAiGuard(event)" aria-label="Open AI Guard Assistant">
+    <span class="ai-dot"></span> AI GUARD
+  </button>
+
+  <section id="aiGuardPanel" class="ai-guard-panel" hidden aria-label="DogeGuard AI Guard Assistant">
+    <div class="ai-guard-head">
+      <div>
+        <strong>AI GUARD ASSISTANT</strong>
+        <span>Ask about DogeGuard, whitepaper, contract, buying, or risk.</span>
+      </div>
+      <button type="button" class="ai-close" onclick="toggleAiGuard(event)" aria-label="Close AI Guard">×</button>
+    </div>
+
+    <div class="ai-quick-row">
+      <button type="button" onclick="askAiGuard('What is DogeGuard?')">What is DogeGuard?</button>
+      <button type="button" onclick="askAiGuard('Is Mainnet live?')">Mainnet live?</button>
+      <button type="button" onclick="askAiGuard('Check risk for 25000000')">Risk: 25M</button>
+      <button type="button" onclick="askAiGuard('Give me a meme caption')">Meme caption</button>
+    </div>
+
+    <div id="aiGuardMessages" class="ai-guard-messages">
+      <div class="ai-msg ai-msg-bot">Assalam-o-Alaikum. I am AI Guard. Ask me anything about DogeGuard. Try: “Can I hold 25 million?” or paste a contract address to check if it is official Testnet.</div>
+    </div>
+
+    <div class="ai-guard-input-row">
+      <input id="aiGuardInput" type="text" placeholder="Ask AI Guard..." autocomplete="off"
+             onkeydown="if(event.key==='Enter'){sendAiGuard()}" />
+      <button type="button" class="btn-acid" onclick="sendAiGuard()">SEND</button>
+    </div>
+    <p class="ai-guard-note">Smart assistant trained on DogeGuard whitepaper facts. Works on this website, no API key needed. Not financial advice.</p>
+  </section>
+
+  <button type="button" class="back-top magnetic" onclick="window.scrollTo({top:0, behavior:'smooth'})" title="Back to top">
+    ↑ TOP
+  </button>
+
+  <footer class="footer">
+    <p>DOGEGUARD ($DGUARD) // KINETIC ANTI-RUGPULL PROTOCOL ON BNB SMART CHAIN // VERIFY CONTRACT ON BSCSCAN BEFORE EVERY TRANSACTION</p>
+  </footer>
+
+  <script src="app.js"></script>
+</body>
+</html>

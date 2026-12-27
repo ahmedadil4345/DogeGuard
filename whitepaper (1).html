@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>DogeGuard ($DGUARD) — Whitepaper v1.0</title>
+<meta name="description" content="DogeGuard whitepaper: anti-rugpull meme coin on BNB Smart Chain. Fixed 1B supply, 0% tax, 0% founder, 2% anti-whale cap." />
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;700&family=Space+Grotesk:wght@400;500;700&family=Syne:wght@700;800&display=swap" rel="stylesheet" />
+<style>
+  :root{--bg:#04050a;--panel:#0d1322;--line:rgba(200,255,0,.25);--acid:#c8ff00;--text:#e8ecf5;--muted:#a7b0c2}
+  *{box-sizing:border-box} body{margin:0;background:var(--bg);color:var(--text);font-family:"Space Grotesk",system-ui,sans-serif;line-height:1.7}
+  .wrap{width:min(920px,92%);margin:0 auto;padding:28px 0 70px}
+  .top{display:flex;justify-content:space-between;gap:14px;flex-wrap:wrap;align-items:center;padding:14px 0 24px}
+  .brand{font-family:Syne,sans-serif;font-weight:800;letter-spacing:.04em}.brand span{color:var(--acid)}
+  .btn{display:inline-block;background:var(--acid);color:#04050a;font-weight:700;padding:11px 18px;border-radius:999px;text-decoration:none;border:0;cursor:pointer;font-family:inherit}
+  .btn-ghost{background:transparent;color:var(--text);border:1px solid var(--line)}
+  .hero{border:1px solid var(--line);background:linear-gradient(160deg,#0d1322,#070a12);border-radius:24px;padding:38px 30px;margin-bottom:22px}
+  .eyebrow{font-family:"JetBrains Mono",monospace;color:var(--acid);font-size:.82rem;letter-spacing:.14em}
+  h1{font-family:Syne,sans-serif;font-size:clamp(2.2rem,6vw,4rem);line-height:1.02;margin:.35em 0}
+  h1 span{color:var(--acid)} h2{font-family:Syne,sans-serif;margin:1.6em 0 .5em} h3{margin:1.3em 0 .4em}
+  .muted{color:var(--muted)} .card{border:1px solid rgba(255,255,255,.1);background:var(--panel);border-radius:18px;padding:24px 26px;margin:16px 0}
+  table{width:100%;border-collapse:collapse;margin:14px 0;display:block;overflow-x:auto} html,body{max-width:100%;overflow-x:clip} @media(max-width:640px){.hero{padding:26px 18px}.card{padding:18px 16px}h1{font-size:2rem}.btn{padding:10px 13px;font-size:.9rem}th,td{padding:8px;font-size:.9rem}} th,td{border:1px solid rgba(255,255,255,.12);padding:10px 12px;text-align:left} th{color:var(--acid);font-family:"JetBrains Mono",monospace;font-size:.85rem}
+  code{font-family:"JetBrains Mono",monospace;color:var(--acid);word-break:break-all}
+  .bar{display:flex;height:26px;border-radius:999px;overflow:hidden;margin:14px 0;font-size:.78rem;font-weight:700;color:#04050a}
+  .bar div{display:flex;align-items:center;justify-content:center}.b75{width:75%;background:var(--acid)}.b15{width:15%;background:#facc15}.b10{width:10%;background:#22d3ee}
+  .warn{border-left:4px solid #facc15;padding:12px 16px;background:rgba(250,204,21,.08);border-radius:0 12px 12px 0}
+  a{color:var(--acid)} footer{color:var(--muted);font-size:.9rem;margin-top:36px}
+  @media print{body{background:#fff;color:#111}.top .btn{display:none}.hero,.card{background:#fff;border-color:#ccc}h1 span,.eyebrow,th,code,a{color:#111}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="top">
+    <div class="brand">DOGE<span>GUARD</span> $DGUARD</div>
+    <div>
+      <a class="btn btn-ghost" href="index.html">← Back to Website</a>
+      <a class="btn" href="dogeguard-whitepaper.pdf" download>Download PDF</a>
+    </div>
+  </div>
+
+  <section class="hero">
+    <div class="eyebrow">WHITEPAPER V1.0 // DECEMBER 2026 // BNB SMART CHAIN</div>
+    <h1>GUARDING THE <span>MEME FRONTIER</span> WITH CODE.</h1>
+    <p>DogeGuard is an anti-rugpull meme coin. No normal wallet can hold more than <strong>2% (20,000,000 $DGUARD)</strong>. Fixed supply, 0% tax, 0% founder allocation — rules enforced in the smart contract, not in promises.</p>
+    <p class="muted">Team: Ismail, Ahmed, and Areeba · NCBA&amp;E · Supervisor: Dr. Dawood</p>
+    <p class="muted">Status: deployed and tested on <strong>BNB Testnet</strong>. Mainnet is not launched yet.</p>
+  </section>
+
+  <div class="card">
+    <h2>1. Abstract</h2>
+    <p>Many meme coins fail because one whale holds too much and sells at once, or because the team keeps hidden mint power, a founder allocation, or a honeypot tax. DogeGuard removes these by code: 1,000,000,000 fixed supply minted once, no mint function, 0% transfer tax, 0% founder allocation, and a 2% maximum-wallet rule checked on every transfer.</p>
+
+    <h2>2. The Problem</h2>
+    <p>A whale dump / rug pull happens when a large holder sells everything at once and the price collapses, leaving small holders with losses. Hidden minting can inflate supply. Founder allocations can be dumped. Transfer taxes can trap sellers. Users are asked to trust promises they cannot verify.</p>
+
+    <h2>3. The Solution</h2>
+    <p>DogeGuard puts the guardrail inside Solidity. Every <code>transfer</code> and <code>transferFrom</code> passes through one internal <code>_update()</code> function. If a non-exempt receiver would end above 20,000,000 $DGUARD, the transaction reverts with <code>ExceedsMaxWallet</code>. Exactly 20,000,000 is allowed.</p>
+
+    <h2>4. Tokenomics</h2>
+    <div class="bar"><div class="b75">75% LIQUIDITY</div><div class="b15">15%</div><div class="b10">10%</div></div>
+    <table>
+      <tr><th>Item</th><th>Value</th></tr>
+      <tr><td>Name / Symbol</td><td>DogeGuard / $DGUARD</td></tr>
+      <tr><td>Network</td><td>BNB Smart Chain (Testnet chain 97 now, Mainnet chain 56 at launch)</td></tr>
+      <tr><td>Total / Max Supply</td><td>1,000,000,000 (fixed, minted once, no mint function)</td></tr>
+      <tr><td>Decimals</td><td>18</td></tr>
+      <tr><td>Transfer Tax</td><td>0%</td></tr>
+      <tr><td>Founder Allocation</td><td>0%</td></tr>
+      <tr><td>DEX Liquidity</td><td>75% — 750,000,000</td></tr>
+      <tr><td>Community &amp; Rewards</td><td>15% — 150,000,000</td></tr>
+      <tr><td>Ecosystem &amp; Growth</td><td>10% — 100,000,000</td></tr>
+      <tr><td>Max Wallet</td><td>2% — 20,000,000 per non-exempt wallet</td></tr>
+    </table>
+
+    <h2>5. Anti-Whale Mechanism</h2>
+    <p>2% of 1,000,000,000 = 20,000,000. Before balances change, the contract checks: receiver old balance + transfer value. If the result is greater than <code>MAX_WALLET</code> and the receiver is not exempt, it reverts. Special wallets — the DEX liquidity pool/router and the community/ecosystem allocation wallets — are exempted by the owner with <code>setExempt()</code> before receiving large allocations, otherwise liquidity and distribution could not work.</p>
+
+    <h2>6. Smart Contract Design</h2>
+    <p>The contract is self-contained Solidity (no imports) following the ERC-20/BEP-20 interface: <code>MAX_SUPPLY()</code>, <code>MAX_WALLET()</code>, <code>owner()</code>, <code>balanceOf()</code>, <code>transfer()</code>, <code>approve()</code>, <code>transferFrom()</code>, <code>setExempt()</code>, and <code>renounceOwnership()</code>.</p>
+    <p><strong>OOP:</strong> the contract is like a class, the deployed contract is an object, variables are attributes, functions are methods, private balances give encapsulation, and internal <code>_update()</code> gives abstraction. <strong>DSA:</strong> balances, allowances, and exemptions use <code>mapping</code> (hash map) storage for average O(1) lookup; the anti-whale check is a fixed-step O(1) algorithm.</p>
+
+    <h2>7. Security &amp; Trust</h2>
+    <p>No mint function means supply cannot inflate. Renouncing ownership sets <code>owner()</code> to the zero address forever, so exemptions can never be changed again — this is the last launch step, after pool/allocation exemptions, liquidity seeding, and LP locking. Exempt reserve wallets are still trusted keys until distributed/locked, and the cap is per wallet, not per person: one person can create many wallets. DogeGuard reduces whale risk; it cannot remove all risk. Never share your seed phrase.</p>
+
+    <h2>8. Website</h2>
+    <p>The website connects with MetaMask through Ethers.js, shows supply/cap/owner/balance from the contract, and includes a whale simulator, guard quests, meme studio, contract inspector, roadmap, and FAQ. Locally it must be opened with VS Code Live Server (<code>http://127.0.0.1:5500/</code>) for MetaMask detection.</p>
+
+    <h2>9. Current Status &amp; Roadmap</h2>
+    <p>Deployed on BNB Testnet on 10 December 2026: <code>0xE4FEb2d74362717B472C8da7797303de5f6864a6</code>. Five tests passed: fixed 1B supply, normal transfer, over-cap transfer blocked, exempt wallet bypass, and renounce setting owner to zero. BscScan Testnet verification is not completed yet. <strong>Mainnet is not deployed yet.</strong></p>
+    <p>Next steps, in order: fresh Mainnet deploy with real BNB for gas → verify source on BscScan → exempt pool/community/ecosystem wallets → add PancakeSwap liquidity (750,000,000 $DGUARD + BNB) → lock LP tokens → send 150,000,000 community and 100,000,000 ecosystem allocations → update website to Mainnet address/chain 56 → renounce ownership last.</p>
+
+    <h2>10. How to Buy (After Mainnet Only)</h2>
+    <p>After Mainnet launch, users will connect MetaMask on BNB Smart Chain, verify the official contract address on BscScan, import $DGUARD (18 decimals), and swap on PancakeSwap while staying under the 20,000,000 wallet cap. Do not buy any token claiming to be DogeGuard before the official Mainnet address is published.</p>
+
+    <h2>11. Risks &amp; Disclaimer</h2>
+    <div class="warn">DogeGuard is a meme coin and university project. Crypto is volatile and value can go to zero. This whitepaper is not financial advice and promises no profit. Always verify the contract address before transacting.</div>
+
+    <h2>12. FAQ</h2>
+    <h3>Why 2%?</h3><p>Small enough to stop one whale, big enough for normal users.</p>
+    <h3>Can the owner cheat?</h3><p>Owner can only exempt special wallets. After renouncing ownership, that power ends forever.</p>
+    <h3>Why BNB Smart Chain?</h3><p>Low fees and fast transactions, suitable for small users.</p>
+    <h3>Is it live on Mainnet?</h3><p>No. Testnet is deployed and tested. Mainnet is the next step.</p>
+
+    <h2>13. Conclusion</h2>
+    <p>DogeGuard makes a meme coin fairer by putting rules in code, not promises: fixed supply, zero tax, zero founder cut, and a 2% anti-whale guard on every transfer.</p>
+
+    <h2>References</h2>
+    <p class="muted">BNB Chain documentation · Solidity documentation · Ethers.js documentation · MetaMask documentation · PancakeSwap documentation · ERC-20 / BEP-20 token standard.</p>
+  </div>
+
+  <footer>DOGEGUARD ($DGUARD) // WHITEPAPER V1.0 // VERIFY CONTRACT ON BSCSCAN BEFORE EVERY TRANSACTION</footer>
+</div>
+</body>
+</html>
