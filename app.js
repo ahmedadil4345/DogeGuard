@@ -1,10 +1,10 @@
 // =========================================================
 // 1. PASTE YOUR DEPLOYED DOGEGUARD CONTRACT ADDRESS HERE
 // =========================================================
-const CONTRACT_ADDRESS = "0xE4FEb2d74362717B472C8da7797303de5f6864a6"; // BNB Testnet DogeGuard
+const CONTRACT_ADDRESS = "0xd75d4868b55d63B5136615Be13c9269566d4AEaF"; // BNB Mainnet DogeGuard
 
 // BNB Testnet = "0x61" (97) | BNB Mainnet = "0x38" (56)
-const TARGET_CHAIN_HEX = "0x61";
+const TARGET_CHAIN_HEX = "0x38";
 const MAX_WALLET_CAP = 20000000;
 
 const ABI = [
@@ -18,11 +18,11 @@ const ABI = [
 const WHITEPAPER_SECTIONS = [
   {
     title: "01. Problem & Solution",
-    body: "Whale dumps and rug pulls hurt small holders when one wallet holds too much and sells at once. DogeGuard stops this in code: no normal wallet can hold more than 2% (20,000,000 $DGUARD). Fixed 1,000,000,000 supply, no mint function, 0% tax, 0% founder allocation. Full details are in whitepaper.html / dogeguard-whitepaper.pdf."
+    body: "Whale dumps and rug pulls hurt small holders when one wallet holds too much and sells at once. DogeGuard stops this in code: no normal wallet can hold more than 2% (20,000,000 $DGUARD). Fixed 1,000,000,000 supply, no mint function, 0% tax, 20% team allocation, disclosed. Full details are in whitepaper.html / dogeguard-whitepaper.pdf."
   },
   {
     title: "02. Tokenomics & Anti-Whale Math",
-    body: "75% DEX liquidity (750,000,000), 15% community & rewards (150,000,000), 10% ecosystem & growth (100,000,000), 0% founder. Every transfer routes through _update(), enforcing receiver balance + value <= 20,000,000 for non-exempt wallets. Exactly 20,000,000 is allowed; above it reverts."
+    body: "55% DEX liquidity (550,000,000), 20% team allocation disclosed (200,000,000), 15% community & rewards (150,000,000), 10% ecosystem & growth (100,000,000). Every transfer routes through _update(), enforcing receiver balance + value <= 20,000,000 for non-exempt wallets. Exactly 20,000,000 is allowed; above it reverts."
   },
   {
     title: "03. Contract, Security & Trust",
@@ -30,7 +30,7 @@ const WHITEPAPER_SECTIONS = [
   },
   {
     title: "04. Status, Roadmap & Risks",
-    body: "Deployed and tested on BNB Testnet: 0xE4FEb2d74362717B472C8da7797303de5f6864a6 (chain 97). Five tests passed. Mainnet is NOT deployed yet. Next: fresh Mainnet deploy, BscScan verification, PancakeSwap liquidity, LP lock, allocations, website update, renounce last. Meme coin value can go to zero; this is not financial advice."
+    body: "Live on BNB Mainnet: 0xd75d4868b55d63B5136615Be13c9269566d4AEaF (chain 56). PancakeSwap liquidity is live and LP tokens are locked on PinkLock until 28 January 2027. Allocations: 55% liquidity, 20% team, 15% community, 10% ecosystem. Meme coin value can go to zero; this is not financial advice."
   }
 ];
 
@@ -276,7 +276,7 @@ function updateMemePreview() {
   document.getElementById("previewHeadline").innerText =
     headline ? `"${headline.toUpperCase()}"` : '"WHALES TRIED TO DUMP, DOGEGUARD STOOD FIRM"';
   document.getElementById("previewSub").innerText =
-    sub || "2.00% Max Wallet • Verified On-Chain";
+    sub || "2.00% Max Wallet • Live on BNB Mainnet";
 }
 
 function completeQuest(num) {
@@ -356,10 +356,10 @@ async function connectWallet() {
         params: [
           {
             chainId: TARGET_CHAIN_HEX,
-            chainName: "BNB Smart Chain Testnet",
-            nativeCurrency: { name: "tBNB", symbol: "tBNB", decimals: 18 },
-            rpcUrls: ["https://data-seed-prebsc-1-s1.binance.org:8545"],
-            blockExplorerUrls: ["https://testnet.bscscan.com"]
+            chainName: "BNB Smart Chain",
+            nativeCurrency: { name: "BNB", symbol: "BNB", decimals: 18 },
+            rpcUrls: ["https://bsc-dataseed.binance.org/"],
+            blockExplorerUrls: ["https://bscscan.com"]
           }
         ]
       });
@@ -448,7 +448,7 @@ async function sendTokens() {
 
     const parsedAmount = ethers.parseUnits(amount.toString(), 18);
     const tx = await contract.transfer(to, parsedAmount);
-    statusBox.innerText = "BROADCASTED // Waiting for BNB Testnet confirmation...";
+    statusBox.innerText = "BROADCASTED // Waiting for BNB Mainnet confirmation...";
     await tx.wait();
 
     statusBox.innerText = `CONFIRMED // Hash: ${tx.hash.slice(0, 14)}...`;
@@ -549,9 +549,9 @@ function getAiGuardAnswer(rawQuestion) {
   const addressMatch = rawQuestion.match(/0x[a-fA-F0-9]{40}/);
   if (addressMatch) {
     if (addressMatch[0].toLowerCase() === CONTRACT_ADDRESS.toLowerCase()) {
-      return "AI CHECK: OFFICIAL. This is the DogeGuard BNB Testnet contract: " + CONTRACT_ADDRESS + ". Mainnet contract is not published yet. Do not trust any other address as Mainnet.";
+      return "AI CHECK: OFFICIAL. This is the DogeGuard BNB Mainnet contract: " + CONTRACT_ADDRESS + ". Always check this exact address before buying.";
     }
-    return "AI WARNING: This address is NOT the official DogeGuard Testnet contract. Official Testnet is " + CONTRACT_ADDRESS + ". Mainnet is not launched yet, so do not buy from this address.";
+    return "AI WARNING: This address is NOT the official DogeGuard Mainnet contract. Official Mainnet is " + CONTRACT_ADDRESS + ". Do not buy from any other address.";
   }
 
   // Amount / risk / hold questions
@@ -566,28 +566,28 @@ function getAiGuardAnswer(rawQuestion) {
     return "AI MEME CAPTION: \"" + caption + "\" — ask again for another one.";
   }
   if (q.includes("mainnet") || q.includes("live") || q.includes("launch")) {
-    return "DogeGuard is deployed and tested on BNB Testnet (chain 97). Mainnet (chain 56) is NOT launched yet. Next steps: fresh Mainnet deploy, BscScan verification, PancakeSwap liquidity, LP lock, allocations, website update, renounce ownership last.";
+    return "DogeGuard is LIVE on BNB Mainnet (chain 56). Contract: 0xd75d4868b55d63B5136615Be13c9269566d4AEaF. PancakeSwap liquidity is live, LP locked on PinkLock until 28 January 2027.";
   }
   if (q.includes("testnet") || q.includes("contract") || q.includes("address")) {
-    return "Official BNB Testnet contract: " + CONTRACT_ADDRESS + " (chain 97). Always verify on BscScan Testnet before trusting any address.";
+    return "Official BNB Mainnet contract: " + CONTRACT_ADDRESS + " (chain 56). Always verify on BscScan before trusting any address.";
   }
   if (q.includes("buy") || q.includes("pancake") || q.includes("swap")) {
-    return "Buying starts after Mainnet launch only. Then: MetaMask on BNB Smart Chain, verify official contract on BscScan, import DGUARD (18 decimals), swap on PancakeSwap, stay under 20,000,000 per wallet. Do not buy any fake DogeGuard before official Mainnet address is published.";
+    return "DogeGuard is live on BNB Mainnet. To buy: MetaMask on BNB Smart Chain (chain 56), verify the official contract on BscScan, import DGUARD (18 decimals), swap on PancakeSwap, and stay under 20,000,000 per wallet. Do not buy any fake DogeGuard — only use the official contract address.";
   }
   if (q.includes("tokenomic") || q.includes("supply") || q.includes("allocation") || q.includes("founder") || q.includes("tax")) {
-    return "Tokenomics: fixed supply 1,000,000,000, 18 decimals, 0% tax, 0% founder. Allocation: 75% liquidity (750,000,000), 15% community & rewards (150,000,000), 10% ecosystem & growth (100,000,000). No mint function, supply can never increase.";
+    return "Tokenomics: fixed supply 1,000,000,000, 18 decimals, 0% tax, 20% team allocation disclosed. Allocation: 55% liquidity (550,000,000), 20% team (200,000,000), 15% community & rewards (150,000,000), 10% ecosystem & growth (100,000,000). No mint function, supply can never increase.";
   }
   if (q.includes("whale") || q.includes("2%") || q.includes("cap") || q.includes("20")) {
     return "Anti-whale guard: no normal wallet can hold more than 2% = 20,000,000 DGUARD. Every transfer checks receiver old balance + new amount in _update(). Exactly 20,000,000 is allowed. Above it, transaction reverts. Pool/allocation wallets are exempt so liquidity can work.";
   }
   if (q.includes("rug") || q.includes("scam") || q.includes("safe") || q.includes("risk")) {
-    return "DogeGuard reduces rug-pull risk with code: fixed supply, no mint, 0% tax, 0% founder, 2% wallet cap, and ownership renounced last at launch. Honest limits: cap is per wallet not per person, exempt reserve wallets are trusted keys until distributed/locked, and meme coin value can go to zero. Not financial advice.";
+    return "DogeGuard reduces rug-pull risk with code: fixed supply, no mint, 0% tax, 20% team allocation disclosed, 2% wallet cap, LP locked on PinkLock until 28 January 2027, and ownership renounced last after website update. Honest limits: cap is per wallet not per person, exempt reserve wallets are trusted keys until distributed/locked, and meme coin value can go to zero. Not financial advice.";
   }
   if (q.includes("whitepaper") || q.includes("paper") || q.includes("pdf")) {
     return "Whitepaper v1.0 is live on this website. Click READ WHITEPAPER on homepage, or open whitepaper.html. PDF download is also on that page.";
   }
   if (q.includes("team") || q.includes("ismail") || q.includes("areeba") || q.includes("ahmed") || q.includes("university") || q.includes("panel")) {
-    return "DogeGuard is a university project by Ismail, Ahmed, and Areeba at NCBA&E, supervised by Dr. Dawood. For panel, remember: Testnet done, Mainnet not launched yet.";
+    return "DogeGuard is a university project by Ismail, Ahmed, and Areeba at NCBA&E, supervised by Dr. Dawood. Mainnet is live with PancakeSwap liquidity and a PinkLock LP lock until 28 January 2027.";
   }
   if (q.includes("oop") || q.includes("dsa") || q.includes("mapping") || q.includes("algorithm")) {
     return "OOP: contract is like a class, deployed contract is an object, private balances give encapsulation, internal _update() gives abstraction. DSA: mapping is a hash map for balances/allowances/exemptions with average O(1) lookup. Main algorithm checks receiver balance before every transfer. Inheritance, sorting, tree and linked list were not used in core contract.";
@@ -596,13 +596,13 @@ function getAiGuardAnswer(rawQuestion) {
     return "AI Guard cannot promise price or profit. DogeGuard is a meme coin and university project. Value can go to zero. Never invest more than you can afford to lose, and always verify the contract address.";
   }
   if (q.includes("wallet") || q.includes("metamask") || q.includes("connect")) {
-    return "Click Connect Wallet on homepage. MetaMask will switch to BNB Testnet (chain 97) and show your DGUARD balance from the Testnet contract. Never share your seed phrase with anyone.";
+    return "Click Connect Wallet on homepage. MetaMask will switch to BNB Smart Chain Mainnet (chain 56) and show your DGUARD balance. Never share your seed phrase with anyone.";
   }
   if (q.includes("hello") || q.includes("salam") || q.includes("hi")) {
-    return "Assalam-o-Alaikum. Ask me: What is DogeGuard? Is Mainnet live? Check risk for 25 million. Or paste a contract address and I will check if it is official.";
+    return "Hello. Ask me: What is DogeGuard? Is Mainnet live? Check risk for 25 million. Or paste a contract address and I will check if it is official.";
   }
   if (q.includes("what is") || q.includes("dogeguard") || q.includes("dguard") || q.includes("project")) {
-    return "DogeGuard ($DGUARD) is an anti-rugpull meme coin on BNB Smart Chain. Fixed 1,000,000,000 supply, 0% tax, 0% founder, and no normal wallet can hold more than 2% (20,000,000). Rules are enforced in smart contract code, not promises. Testnet is done, Mainnet is next.";
+    return "DogeGuard ($DGUARD) is an anti-rugpull meme coin on BNB Smart Chain. Fixed 1,000,000,000 supply, 0% tax, 20% team allocation disclosed, and no normal wallet can hold more than 2% (20,000,000). Rules are enforced in smart contract code, not promises. Mainnet is live on PancakeSwap.";
   }
-  return "I can answer DogeGuard questions: tokenomics, anti-whale cap, Testnet/Mainnet status, contract check, buying steps, whitepaper, team, OOP/DSA, and risk check for any amount. Try: “Check risk for 15 million”.";
+  return "I can answer DogeGuard questions: tokenomics, anti-whale cap, Mainnet status, contract check, buying steps, whitepaper, team, OOP/DSA, and risk check for any amount. Try: “Check risk for 15 million”.";
 }

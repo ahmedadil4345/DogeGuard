@@ -22,10 +22,10 @@ pragma solidity ^0.8.20;
  *
  * Allocation plan (executed by the deployer after deployment, see notes
  * at the bottom of this file):
- *  - 75% / 750,000,000 DGUARD -> DEX liquidity pool (exempt it first)
+ *  - 55% / 550,000,000 DGUARD -> DEX liquidity pool (exempt it first)
+ *  - 20% / 200,000,000 DGUARD -> team allocation, public and disclosed (exempt first)
  *  - 15% / 150,000,000 DGUARD -> community & meme rewards (exempt first)
  *  - 10% / 100,000,000 DGUARD -> ecosystem & growth reserve (exempt first)
- *  -  0% founder / insider allocation
  *
  * This file is self-contained (no imports), so it compiles and verifies
  * as a single file in Remix / on BscScan with no library linking.
@@ -46,6 +46,10 @@ contract DogeGuard {
 
     uint256 private _totalSupply;
     address private _owner;
+    address private _pendingOwner;
+
+    /// @notice Contract version for the Mainnet launch.
+    string public constant VERSION = "1.1-mainnet";
 
     mapping(address => uint256) private _balances;
     mapping(address => mapping(address => uint256)) private _allowances;
@@ -68,6 +72,10 @@ contract DogeGuard {
         address indexed newOwner
     );
     event ExemptionUpdated(address indexed account, bool exempt);
+    event OwnershipTransferStarted(
+        address indexed previousOwner,
+        address indexed newOwner
+    );
 
     // ------------------------------------------------------------------
     // Errors
@@ -91,7 +99,7 @@ contract DogeGuard {
     // ------------------------------------------------------------------
     // Deployment: mint the whole fixed supply once, to the deployer.
     // The deployer starts exempt (they temporarily hold 100% in order to
-    // distribute the 75/15/10 allocations). Remove that exemption with
+    // distribute the 55/20/15/10 allocations). Remove that exemption with
     // setExempt(deployer, false) once distribution is done, before
     // renouncing ownership.
     // ------------------------------------------------------------------
@@ -112,6 +120,15 @@ contract DogeGuard {
         return _owner;
     }
 
+    /// @notice BEP-20 explorers/tools sometimes call getOwner().
+    function getOwner() external view returns (address) {
+        return _owner;
+    }
+
+    function pendingOwner() external view returns (address) {
+        return _pendingOwner;
+    }
+
     /// @notice Permanently give up ownership. One-way: afterwards owner()
     ///         is 0x0000000000000000000000000000000000000000 and every
     ///         onlyOwner function (setExempt, transferOwnership) is dead.
@@ -119,12 +136,23 @@ contract DogeGuard {
     function renounceOwnership() external onlyOwner {
         emit OwnershipTransferred(_owner, address(0));
         _owner = address(0);
+        _pendingOwner = address(0);
     }
 
+    /// @notice Two-step ownership transfer: the new owner must call
+    ///         acceptOwnership(). This prevents losing ownership by
+    ///         typing a wrong address.
     function transferOwnership(address newOwner) external onlyOwner {
         if (newOwner == address(0)) revert ZeroAddress();
-        emit OwnershipTransferred(_owner, newOwner);
-        _owner = newOwner;
+        _pendingOwner = newOwner;
+        emit OwnershipTransferStarted(_owner, newOwner);
+    }
+
+    function acceptOwnership() external {
+        if (msg.sender != _pendingOwner) revert NotOwner();
+        emit OwnershipTransferred(_owner, msg.sender);
+        _owner = msg.sender;
+        _pendingOwner = address(0);
     }
 
     // ------------------------------------------------------------------
@@ -173,6 +201,38 @@ contract DogeGuard {
         if (spender == address(0)) revert ZeroAddress();
         _allowances[msg.sender][spender] = value;
         emit Approval(msg.sender, spender, value);
+        return true;
+    }
+
+    function increaseAllowance(
+        address spender,
+        uint256 addedValue
+    ) external returns (bool) {
+        if (spender == address(0)) revert ZeroAddress();
+        uint256 newAllowance = _allowances[msg.sender][spender] + addedValue;
+        _allowances[msg.sender][spender] = newAllowance;
+        emit Approval(msg.sender, spender, newAllowance);
+        return true;
+    }
+
+    function decreaseAllowance(
+        address spender,
+        uint256 subtractedValue
+    ) external returns (bool) {
+        if (spender == address(0)) revert ZeroAddress();
+        uint256 currentAllowance = _allowances[msg.sender][spender];
+        if (currentAllowance < subtractedValue) {
+            revert InsufficientAllowance(
+                msg.sender,
+                currentAllowance,
+                subtractedValue
+            );
+        }
+        unchecked {
+            uint256 newAllowance = currentAllowance - subtractedValue;
+            _allowances[msg.sender][spender] = newAllowance;
+            emit Approval(msg.sender, spender, newAllowance);
+        }
         return true;
     }
 
@@ -269,12 +329,12 @@ contract DogeGuard {
  *   Without this, transfers above 20,000,000 DGUARD revert -- by design.
  *
  * STEP 5 -- Distribute from the deployer wallet:
- *   - 750,000,000 DGUARD to the liquidity pool (with your BNB) on
+ *   - 550,000,000 DGUARD to the liquidity pool (with your BNB) on
  *     PancakeSwap; then lock or burn the LP tokens and publish the
  *     transaction link as the milestone receipt.
  *   - 150,000,000 DGUARD to the community & meme rewards wallet.
  *   - 100,000,000 DGUARD to the ecosystem & growth reserve wallet.
- *   - Founder allocation: 0 -- deployer keeps nothing.
+ *   - Team allocation: 200,000,000 DGUARD to the disclosed team wallet (exempt it first).
  *
  * STEP 6 -- Lock the rules forever:
  *   - setExempt(deployerAddress, false) so the deployer is capped too.
@@ -297,7 +357,7 @@ contract DogeGuard {
  *    ExceedsMaxWallet. Exactly 20,000,000 total is allowed; 1 wei more
  *    reverts.
  * 4. Exemption: setExempt(pool, true), then transfer(pool,
- *    750000000 * 1e18) succeeds despite exceeding the cap.
+ *    550000000 * 1e18) succeeds despite exceeding the cap.
  * 5. Renounce: renounceOwnership() -> owner() ==
  *    0x0000000000000000000000000000000000000000, and any further
  *    setExempt(...) call reverts with NotOwner().
